@@ -21,7 +21,7 @@ param(
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
-$ScriptVersion = '1.0.0'
+$ScriptVersion = '1.0.1'
 $Stamp = Get-Date -Format 'yyyyMMdd_HHmmss'
 $ExitCode = 0
 $RebootRequired = $false
@@ -253,16 +253,16 @@ function Invoke-InitializeTpm {
         return
     }
 
-    if (-not (Confirm-RepairAction 'Initialize the TPM for Windows use? Firmware confirmation or a restart may be required.')) {
+    if (-not (Confirm-RepairAction 'Initialize the TPM for Windows use without clearing it? Firmware confirmation or a restart may be required.')) {
         throw 'User cancelled.'
     }
 
     if ($DryRun) {
-        Write-Log 'Would run Initialize-Tpm.' 'DRYRUN'
+        Write-Log 'Would run Initialize-Tpm without allowing a TPM clear.' 'DRYRUN'
         return
     }
 
-    $result = Initialize-Tpm -AllowClear -AllowPhysicalPresence
+    $result = Initialize-Tpm
     $result | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath (Join-Path $OutputPath 'initialize-tpm-result.json') -Encoding UTF8
     $after = Get-TpmState
     if ($after.RestartPending) {
@@ -271,7 +271,7 @@ function Invoke-InitializeTpm {
     } elseif ($after.TpmReady) {
         Write-Log 'TPM initialization completed and the TPM reports Ready.' 'SUCCESS'
     } else {
-        Write-Log 'TPM initialization completed, but firmware or physical-presence confirmation may still be required.' 'WARN'
+        Write-Log 'TPM initialization could not complete automatically. Review initialize-tpm-result.json and firmware requirements. The toolkit did not clear the TPM.' 'WARN'
     }
 }
 

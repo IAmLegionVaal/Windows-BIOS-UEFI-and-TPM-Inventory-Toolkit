@@ -4,6 +4,7 @@ cd /d "%~dp0"
 
 :menu
 set "ACTION="
+set "CHOICE="
 cls
 echo ============================================================
 echo   BIOS UEFI AND TPM TOOLKIT

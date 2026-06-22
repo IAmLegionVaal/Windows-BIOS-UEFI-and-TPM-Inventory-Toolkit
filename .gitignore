@@ -1,0 +1,6 @@
+BIOS_UEFI_TPM_*/
+*.log
+before.json
+after.json
+*-summary.txt
+*-result.json
